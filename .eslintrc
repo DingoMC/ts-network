@@ -1,0 +1,68 @@
+{
+  "plugins": [],
+  "extends": ["plugin:prettier/recommended"],
+  "rules": {
+    "prettier/prettier": "off",
+    "linebreak-style": "off",
+    "max-len": ["error", { "code": 100, "ignoreComments": true, "ignoreTrailingComments": true }],
+    "arrow-parens": "off",
+    "camelcase": "off",
+    "comma-dangle": [
+      "error",
+      {
+        "arrays": "always-multiline",
+        "objects": "always-multiline",
+        "imports": "always-multiline",
+        "exports": "always-multiline",
+        "functions": "only-multiline"
+      }
+    ],
+    "no-multiple-empty-lines": ["error", { "max": 2, "maxEOF": 0, "maxBOF": 0 }],
+    "eslint-plugin-import/extensions": [
+      "error",
+      "ignorePackages",
+      {
+        "js": "never",
+        "jsx": "never",
+        "ts": "never",
+        "tsx": "never",
+        "json": "always"
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["*.ts", "*.tsx"],
+      "rules": {
+        "linebreak-style": "off",
+        "function-paren-newline": "off",
+        "implicit-arrow-linebreak": "off",
+        "max-len": ["error", { "code": 150, "ignoreComments": true, "ignoreTrailingComments": true }],
+        "no-confusing-arrow": "off",
+        "no-param-reassign": [
+          "error",
+          {
+            "props": true
+          }
+        ],
+        "no-plusplus": "off",
+        "no-trailing-spaces": ["error", { "ignoreComments": true }],
+        "object-curly-newline": "off",
+        "eslint-plugin-import/prefer-default-export": "off",
+        "eslint-plugin-import/no-named-as-default": "warn",
+        "eslint-plugin-import/no-named-as-default-member": "warn",
+        "comma-dangle": [
+          "error",
+          {
+            "arrays": "always-multiline",
+            "objects": "always-multiline",
+            "imports": "always-multiline",
+            "exports": "always-multiline",
+            "functions": "only-multiline"
+          }
+        ],
+        "no-underscore-dangle": "off"
+      }
+    }
+  ]
+}

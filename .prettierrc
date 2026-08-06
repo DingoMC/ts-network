@@ -1,0 +1,11 @@
+{
+  "singleQuote": true,
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "semi": true,
+  "endOfLine": "auto",
+  "printWidth": 150,
+  "arrowParens": "always",
+  "bracketSameLine": false,
+  "experimentalOperatorPosition": "start"
+}
