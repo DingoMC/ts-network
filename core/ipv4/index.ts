@@ -5,7 +5,7 @@ import IPv4Math from './math';
 export default class IPv4 {
   private _val: number = 0;
 
-  private _prefix: number = 32;
+  private readonly _prefix: number = 32;
 
   constructor(address: string) {
     const { prefix, value } = IPv4Converter.stringToValueAndPrefix(address);

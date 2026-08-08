@@ -154,7 +154,7 @@ export default class IPv4Math {
       if (!addrs.length) return onNoIPs;
       const first = IPv4Converter.valueToIPString(addrs[0].value);
       if (addrs.length === 1) return first;
-      const last = IPv4Converter.valueToIPString(addrs[addrs.length - 1].value);
+      const last = IPv4Converter.valueToIPString(addrs.at(-1)?.value ?? 0);
       return `${first}${delimiter}${last}`;
     });
   }
@@ -184,31 +184,26 @@ export default class IPv4Math {
           if (consecutive > 1) {
             ranges.push(`${start}-${currStr}`);
           } else {
-            ranges.push(start);
-            ranges.push(currStr);
+            ranges.push(start, currStr);
           }
         } else if (consecutive > 0) {
           const prevStr = IPv4Converter.valueToIPString(rawValues[i - 1]);
-          ranges.push(`${start}-${prevStr}`);
-          ranges.push(currStr);
+          ranges.push(`${start}-${prevStr}`, currStr);
         } else {
-          ranges.push(start);
-          ranges.push(currStr);
+          ranges.push(start, currStr);
         }
+      } else if (curr === startNum + 1 + consecutive) {
+        consecutive++;
+      } else if (consecutive > 0) {
+        const prevStr = IPv4Converter.valueToIPString(rawValues[i - 1]);
+        ranges.push(`${start}-${prevStr}`);
+        start = currStr;
+        startNum = curr;
+        consecutive = 0;
       } else {
-        if (curr === startNum + 1 + consecutive) {
-          consecutive++;
-        } else if (consecutive > 0) {
-          const prevStr = IPv4Converter.valueToIPString(rawValues[i - 1]);
-          ranges.push(`${start}-${prevStr}`);
-          start = currStr;
-          startNum = curr;
-          consecutive = 0;
-        } else {
-          ranges.push(start);
-          start = currStr;
-          startNum = curr;
-        }
+        ranges.push(start);
+        start = currStr;
+        startNum = curr;
       }
     }
     return ranges;

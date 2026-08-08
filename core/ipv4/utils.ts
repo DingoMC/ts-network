@@ -74,7 +74,7 @@ export default class IPv4Utils {
    * @param value Prefix string value
    */
   static validatePrefixString(value: string) {
-    const p = value.includes('/') ? parseInt(value.substring(1), 10) : parseInt(value, 10);
+    const p = value.includes('/') ? Number.parseInt(value.substring(1), 10) : Number.parseInt(value, 10);
     if (Number.isNaN(p) || p < LOWEST_V4_PREFIX || p > HIGHEST_V4_PREFIX) return false;
     return true;
   }
@@ -93,7 +93,7 @@ export default class IPv4Utils {
     if (octetsStr.length !== OCTETS_COUNT_V4) return false;
     return (
       octetsStr.filter((o) => {
-        const oInt = parseInt(o, 10);
+        const oInt = Number.parseInt(o, 10);
         if (Number.isNaN(oInt) || oInt < LOWEST_V4_OCTET_VALUE || oInt > HIGHEST_V4_OCTET_VALUE) return false;
         return true;
       }).length === OCTETS_COUNT_V4
@@ -107,7 +107,7 @@ export default class IPv4Utils {
   static validateIPv4Mask(mask: string) {
     const octetsStr = mask.split('.');
     if (octetsStr.length !== OCTETS_COUNT_V4) return false;
-    const octets = octetsStr.map((v) => parseInt(v, 10));
+    const octets = octetsStr.map((v) => Number.parseInt(v, 10));
     if (octets.some((o) => !this.isValidMaskOctet(o))) return false;
     let nextShouldBe0 = false;
     for (let i = 0; i < OCTETS_COUNT_V4; i++) {

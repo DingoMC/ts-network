@@ -16,7 +16,7 @@ export default class IPv4Converter {
    * @param octetsStr
    */
   static octetsStringToInt(octetsStr: string[]) {
-    return octetsStr.map((o) => IPv4Utils.limitOctet(parseInt(o, 10)));
+    return octetsStr.map((o) => IPv4Utils.limitOctet(Number.parseInt(o, 10)));
   }
 
   /**
@@ -125,7 +125,7 @@ export default class IPv4Converter {
     const [ip, prf] = ipString.trim().split('/');
     let prefix = 32;
     let value = 0;
-    if (prf?.length && !Number.isNaN(parseInt(prf, 10))) prefix = IPv4Utils.limitPrefix(parseInt(prf, 10));
+    if (prf?.length && !Number.isNaN(Number.parseInt(prf, 10))) prefix = IPv4Utils.limitPrefix(Number.parseInt(prf, 10));
     const oct = ip.split('.');
     if (oct.length !== OCTETS_COUNT_V4) {
       throw new Error(`Invalid number of octets. Expected: ${OCTETS_COUNT_V4}, got ${oct.length}.`);
