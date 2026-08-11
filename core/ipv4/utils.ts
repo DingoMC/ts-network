@@ -12,7 +12,7 @@ import {
   LOWEST_V4_PREFIX,
   LOWEST_V4_VALUE,
   OCTETS_COUNT_V4,
-  VALID_MASK_OCTETS_v4,
+  VALID_MASK_OCTETS_V4,
 } from './constants';
 import { IValidateIPv4StringOptions } from './types';
 
@@ -55,7 +55,7 @@ export default class IPv4Utils {
    * @param value Octet value
    */
   static isValidMaskOctet(value: number) {
-    return VALID_MASK_OCTETS_v4.includes(value);
+    return VALID_MASK_OCTETS_V4.includes(value);
   }
 
   /**

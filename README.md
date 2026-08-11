@@ -1,395 +1,429 @@
-# ts-color
+# ts-network
 
-Open library for color variables management, conversions and generation written i TypeScirpt.
-This library is primarily focused on operations on colors such as: converting to different formats, mixing, creating palettes anddynamic coloring based on external values.
+Open library for IPv4 variables management, conversions and generation written in TypeScirpt.
+This library is primarily focused on operations on IPv4 addresses such as: converting to different formats, validating, subnets calculation and splitting.
 
 ## Usage
 
-Since ts-color is an open non-compiled library, the core directory has to be directly copied into the project in order to access the features.
+Since ts-network is an open non-compiled library, the core directory has to be directly copied into the project in order to access the features.
 
 > **All** files from core directory **must** be copied. Otheriwse the library will malfunction and may result in compilation error.
 
-## Demo & Tests
-
-To initialize a demo, copy all of the files in this repository.
+## Tests
 
 Run `npm install --legacy-peer-deps` to install all required packages.
 
-Run `npm start` to run a demo.
-
 This library contains also a set of unit tests. Run `npm test` to check unit test results.
 
-## Features
+## IPv4 Features
 
-### 1. [core/utils.ts](core/utils.ts)
+### 1. [core/ipv4/utils.ts](core/ipv4/utils.ts)
 
-This file contains helper methods for other classes in this library, but can also be used externally. Use by importing `ColorUtils` class.
+This file contains helper methods for other classes in this library, but can also be used externally. Use by importing `IPv4Utils` class.
 
 ```ts
 /**
- * Cap `value` between `min` and `max` (inclusive)
+ * Limit prefix value in bounds between 0 and 32
+ * @param value Prefix
+ */
+static limitPrefix(value: number);
+```
+
+```ts
+/**
+ * Limit octet value in bounds between 0 and 255
+ * @param value Octet value
+ */
+static limitOctet(value: number);
+```
+
+```ts
+/**
+ * Limit IPv4 int32 value in bounds between 0.0.0.0 and 255.255.255.255
+ * @param value IPv4 value
+ */
+static limitIPValue(value: number);
+```
+
+```ts
+/**
+ * Check if octet is a valid mask octet
+ * @param value Octet value
+ */
+static isValidMaskOctet(value: number);
+```
+
+```ts
+/**
+ * Check if value is valid prefix power of 2 (Between 2^0 and 2^32).
  * @param value
- * @param min
- * @param max
  */
-static capValue(value: number, min: number, max: number);
+static isValidPowerOf2(value: number);
 ```
 
 ```ts
 /**
- * Normalize values in RGB(A) object to `<0,255>` (Alpha `<0.0,1.0>`)
- * @param param0 RGB(A) object
+ * Check if prefix input is a valid IPv4 prefix (`/` at the beginning is accepted).
+ * @param value Prefix string value
  */
-static normalizeRGBA({ r, g, b, a = 1.0 }: IRGBA);
+static validatePrefixString(value: string);
 ```
 
 ```ts
 /**
- * Normalize values in HSL(A) object to H: `<0,360>`,
- * S,L: `<0.0,1.0>` (Alpha `<0.0,1.0>`)
- * @param param0 HSL(A) object
+ * Check if IPv4 string is valid
+ * @param address IPv4 string
+ * @param options Validation options for IPv4 String
  */
-static normalizeHSLA({ h, s, l, a = 1.0 }: IHSLA);
+static validateIPv4String(address: string, options?: IValidateIPv4StringOptions);
 ```
 
 ```ts
 /**
- * Combine `values` using selected `method`
- * @param values
- * @param method
- * @note If method is set to `sub` values are subtracted from the first one.
+ * Check if provided address is a valid subnet mask
+ * @param mask Address Mask String
  */
-static combineValues(values: number[], method: AlphaCombineMethod)
+static validateIPv4Mask(mask: string);
 ```
 
-### 2. [core/converter.ts](core/converter.ts)
+### 2. [core/ipv4/converter.ts](core/ipv4/converter.ts)
 
-This file contains methods, which convert colors in different formats. Use by importing `ColorConverter` class.
+This file contains methods, which convert IPv4 address in different formats. Use by importing `IPv4Converter` class.
 
 ```ts
 /**
- * Convert color hexadecimal representation `hexStr` to RGBA object.
- * @note When alpha is not provided, it is `1.0` by default
- * @param hexStr Accepts: `#0123456`, `#012345678` or `#fff`. `#` is optional.
- * @returns RGBA object
- * @throws Conversion error for invalid hex representations
+ * Convert array of octet values as strings to numbers
+ * @param octetsStr
+ * @throws Error on invalid number of octets
  */
-static hexStringToRGBA(hexString: string);
+static octetsStringToInt(octetsStr: string[]);
 ```
 
 ```ts
 /**
- * Convert color RGB(A) object to hexadecimal representation.
- * @note When alpha is not provided, it is `1.0` by default
- * @param param0 RGB(A) object
- * @param options Hex string options
+ * Convert octets values to IPv4 value
+ * @param octets Array of octet values
+ * @throws Error on invalid number of octets
  */
-static rgbaToHexString({ r, g, b, a = 1.0 }: IRGBA, options?: IHexStringOptions);
+static octetsToValue(octets: number[]);
 ```
 
 ```ts
 /**
- * Convert color `rgb(r,g,b)` or `rgba(r,g,b,a)` string to RGBA object.
- * @note When alpha is not provided, it is `1.0` by default
- * @param rgbaString Accepts: `rgb(0,0,0)`, `rgba(0,0,0,1.0)`. 1 space after commas is allowed.
- * @returns RGBA object
- * @throws Conversion error for invalid rgba representations
+ * Convert octet values to IPv4 string x.x.x.x
+ * @param octets Octet values
+ * @throws Error on invalid number of octets
  */
-static rgbaStringToRGBA(rgbaString: string);
+static octetsToIPString(octets: number[]);
 ```
 
 ```ts
 /**
- * Convert color RGB(A) object to `rgb(r,g,b)` or `rgba(r,g,b,a)` string.
- * @param param0 RGB(A) object
- * @param options RGBA string options
+ * Convert IPv4 value to octets
+ * @param value IPv4 value
  */
-static rgbaToString({ r, g, b, a = 1.0 }: IRGBA, options?: IRGBAStringOptions);
+static valueToOctets(value: number);
 ```
 
 ```ts
 /**
- * Convert RGB(A) object to HSLA object
- * @param param0 RGB(A) object
+ * Convert IPv4 value to IPv4 string x.x.x.x
+ * @param value IPv4 value
  */
-static rgbaToHSLA({ r, g, b, a = 1.0 }: IRGBA);
+static valueToIPString(value: number);
 ```
 
 ```ts
 /**
- * Convert HSL(A) object to RGBA object
- * @param param0 HSL(A) object
+ * Convert prefix to mask in form of octet values
+ * @param prefix IPv4 Prefix
  */
-static hslaToRGBA({ h, s, l, a = 1.0 }: IHSLA);
+static prefixToMaskOctets(prefix: number);
 ```
 
 ```ts
 /**
- * Convert color HSL(A) object to `hsl(h,s%,l%)` or `hsla(h,s%,l%,a)` string.
- * @param param0 HSL(A) object
- * @param options HSLA string Options
+ * Convert mask octets values to prefix value
+ * @param maskOctets Mask Octets
+ * @throws Error on invalid number of octets or when provided octets are not representing any mask.
  */
-static hslaToString({ h, s, l, a = 1.0 }: IHSLA, options?: IHSLAStringOptions);
+static maskOctetsToPrefix(maskOctets: number[]);
 ```
 
 ```ts
 /**
- * Convert RGB(A) object to 32-bit integer
- * @note Bit allocation `RRRRRRRR GGGGGGGG BBBBBBBB AAAAAAAA`
- * @param param0 RGB(A) object
+ * Convert IPv4 String (x.x.x.x/yy or x.x.x.x) into prefix and IPv4 value
+ * @param ipString IPv4 Address String
+ * @throws Error on invalid number of octets
  */
-static rgbaToInt32({ r, g, b, a = 1.0 }: IRGBA);
+static stringToValueAndPrefix(ipString: string);
+```
+
+### 3. [core/ipv4/index.ts](core/ipv4/index.ts)
+
+This file contains main `IPv4` class, with which you can create new IPv4 instances and perform operations.
+
+```ts
+/**
+ * Create new IPv4 instance using IPv4 String
+ */
+constructor(address: string);
+
+/**
+ * Increment IPv4 value by a `modifier`
+ * @param modifier Increment value. Negative value will result in decrementation.
+ */
+public incrementValue(modifier: number);
+
+/**
+ * Decrement IPv4 value by a `modifier`
+ * @param modifier Decrement value. Negative value will result in incrementation.
+ */
+public decrementValue(modifier: number);
+
+/**
+ * Get prefix value `[0-32]`
+ */
+public get prefixInt();
+
+/**
+ * Get prefix in CIDR form `/[0-32]`
+ */
+public get prefixCIDR();
+
+/**
+ * Get 32-bit integer value of the IPv4 address
+ */
+public get numericalValue();
+
+/**
+ * Get octet values as an array of 4 integers `[0-255]`
+ */
+public get octets();
+
+/**
+ * Get IPv4 String `x.x.x.x`
+ */
+public get ip();
+
+/**
+ * Get IPv4 String with CIDR prefix `x.x.x.x/yy`
+ */
+public get ipWithPrefix();
+
+/**
+ * Get octet values of a subnet mask as an array of 4 integers `[0-255]`
+ */
+public get maskOctets();
+
+/**
+ * Get IPv4 String of a subnet mask `x.x.x.x`
+ */
+public get mask();
+
+/**
+ * Get 32-bit integer value of the subnet mask
+ */
+public get maskNumerical();
+
+/**
+ * Get octet values of a subnet address as an array of 4 integers `[0-255]`
+ */
+public get subnetAddrOctets();
+
+/**
+ * Get IPv4 String of a subnet address `x.x.x.x`
+ */
+public get subnetAddr();
+
+/**
+ * Get 32-bit integer value of the subnet address
+ */
+public get subnetAddrNumerical();
+
+/**
+ * Get octet values of a broadcast address as an array of 4 integers `[0-255]`
+ */
+public get broadcastAddrOctets();
+
+/**
+ * Get IPv4 String of a broadcast address `x.x.x.x`
+ */
+public get broadcastAddr();
+
+/**
+ * Get 32-bit integer value of the broadcast address
+ */
+public get broadcastAddrNumerical();
+
+/**
+ * Check if stored address is itself a subnet address for stored prefix
+ */
+public get isAddressSubnetAddress();
+
+/**
+ * Check if stored address is itself a broadcast address for stored prefix
+ */
+public get isAddressBroadcastAddress();
+
+/**
+ * Get number of addresses in subnet for stored prefix
+ */
+public get subnetSize();
+
+/**
+ * Check if stored address with prefix is fully included in `other` subnet
+ * @param other Subnet to compare to
+ */
+public belongsToSubnet(other: IPv4);
+
+/**
+ * Check if stored address with prefix is overlapping with `other` subnet by any number of addresses
+ * @param other Subnet to compare to
+ */
+public overlapsWithSubnet(other: IPv4);
+
+/**
+ * Check if stored address with prefix belongs to IPv4 private address space
+ */
+public get isPrivateSpace();
+
+/**
+ * Check if stored address with prefix belongs to IPv4 Win Link-Local address space
+ */
+public get isLinkLocal();
+
+/**
+ * Check if stored address with prefix belongs to IPv4 Loopback address space
+ */
+public get isLoopback();
+
+/**
+ * Create evenly split `subnets` from stored address with prefix
+ * @param subnets Number of subnets
+ * @returns Array of subnet addresses' values and new prefix for each subnet
+ */
+public splitEvenly(subnets: number);
+```
+
+### 4. [core/ipv4/math.ts](core/ipv4/math.ts)
+
+This file contains `IPv4Math` class which includes mathematical operations methods on IPv4 addresses.
+
+```ts
+/**
+ * Get IPv4 Subnet Address Octets
+ * @param value IPv4 numerical value
+ * @param prefix Subnet prefix
+ */
+static getSubnetAddressOctets(value: number, prefix: number);
 ```
 
 ```ts
 /**
- * Convert 32-bit integer to RGBA object
- * @note Bit allocation `RRRRRRRR GGGGGGGG BBBBBBBB AAAAAAAA`
- * @param value 32-bit color value
+ * Get IPv4 Broadcast Address Octets
+ * @param value IPv4 numerical value
+ * @param prefix Subnet prefix
  */
-static int32ToRGBA(value: number);
-```
-
-### 3. [core/index.ts](core/index.ts)
-
-This file contains main `Color`, with which you can create new color instances and perform operations.
-
-```ts
-/**
- * Empty color constructor. Black by default
- */
-constructor();
-/**
- * Create new color using HEX color
- * @param hexString
- */
-constructor(hexString: string);
-/**
- * Create new color using RGB(A) values in range `<0, 255>` (`A = <0.0, 1.0>`)
- */
-constructor(r: number, g: number, b: number, a?: number);
+static getBroadcastAddressOctets(value: number, prefix: number);
 ```
 
 ```ts
 /**
- * Return HEX representation of the color
- * @param options HEX string options
- * @returns HEX string
+ * Increment IPv4 `value` by a `modifier`
+ * @param value IPv4 numerical value
+ * @param modifier Increment value. Negative value will result in decrementation.
  */
-this.toHexString(options?: IHexStringOptions);
+static incrementIPValue(value: number, modifier: number);
 ```
 
 ```ts
 /**
- * Return RGB(A) represntation of the color
- * @param options RGBA string options
- * @returns `rgb(r,g,b)` or `rgba(r,g,b,a)` string
+ * Decrement IPv4 `value` by a `modifier`
+ * @param value IPv4 numerical value
+ * @param modifier Decrement value. Negative value will result in incrementation.
  */
-this.toRGBString(options?: IRGBAStringOptions)
+static decrementIPValue(value: number, modifier: number);
 ```
 
 ```ts
 /**
- * Return HSLA represntation of the color
+ * Check if subnet A is fully inside subnet B
+ * @param ipA Any IP inside subnet A
+ * @param prefixA prefix of subnet A
+ * @param ipB Any IP inside subnet B
+ * @param prefixB prefix of subnet B
  */
-this.toHSLA();
+static subnetABelongsToB(ipA: number, prefixA: number, ipB: number, prefixB: number);
 ```
 
 ```ts
 /**
- * Return HSL(A) represntation of the color
- * @param options HSLA string options
- * @returns `hsl(h,s%,l%)` or `hsla(h,s%,l%,a)` string
+ * Check if subnet A overlaps with B
+ * @param ipA Any IP inside subnet A
+ * @param prefixA prefix of subnet A
+ * @param ipB Any IP inside subnet B
+ * @param prefixB prefix of subnet B
  */
-this.toHSLString(options?: IHSLAStringOptions);
+static subnetAOverlapsWithB(ipA: number, prefixA: number, ipB: number, prefixB: number);
 ```
 
 ```ts
 /**
- * Compute color brightness
- * @returns HSL Lightness value in range `<0.0, 1.0>`
+ * Get subnet size (number of addresses) from a prefix
+ * @param prefix subnet prefix
  */
-this.brightness();
+static subnetSize(prefix: number);
 ```
 
 ```ts
 /**
- * Compute color intensity
- * @returns Color psychic intensity in range `<0.0, 1.0>`
+ * Split subnet evenly into smaller subnets
+ * @param ip Any IP inside subnet
+ * @param prefix Subnet prefix
+ * @param subnets Number of subnets to split into. Should be valid power of 2.
+ * @returns Array of subnet addresses' values and new prefix for each subnet
+ * @throws Error on invalid number of subnets, too many subnets or invalid number of octets.
  */
-this.intensity();
+static splitSubnetEvenly(ip: number, prefix: number, subnets: number);
 ```
 
 ```ts
 /**
- * Increment values of RGB `channels` by a `modifier` value.
- * @param modifier Increment value `<0,255>`. Negative value will result in decrementation.
- * @param channels Select channels to increment. Default `rgb`.
- * @returns
+ * Group `addresses` by `subnets` and return a max range between addresses for each subnet
+ * @param addresses Addresses in form of `x.x.x.x` or `x.x.x.x/yy`
+ * @param subnets Subnets in form of `x.x.x.x` or `x.x.x.x/yy` (No prefix = /32)
+ * @param options Options for returning ranges and when no IPs are present.
+ * @returns Array of covered address ranges for each subnet
+ * @throws Error on invalid address or subnet
  */
-this.incrementRGB(modifier: number, channels: IRGBApplyChannel = 'rgb');
+static groupAddressesBySubnets(addresses: string[], subnets: string[], options?: IGroupBySubnetsOptions);
 ```
 
 ```ts
 /**
- * Decrement values of RGB `channels` by a `modifier` value.
- * @param modifier Decrement value `<0,255>`. Negative value will result in incrementation.
- * @param channels Select channels to decrement. Default `rgb`.
- * @returns
+ * Group addresses into list of consecutive ranges
+ * @param addresses Addresses in form of `x.x.x.x` or `x.x.x.x/yy` (Prefix will be ignored)
+ * @returns Array of consecutive ranges for given addresses
+ * @throws Error on invalid address or subnet
  */
-this.decrementRGB(modifier: number, channels: IRGBApplyChannel = 'rgb');
+static createConsecutiveRanges(addresses: string[]);
 ```
 
-```ts
-/**
- * Invert color in RGB space. Subtracts `255` from each selected channel.
- * @param channels Select channels to invert. Default `rgb`.
- * @returns
- */
-this.invertRGB(channels: IRGBApplyChannel = 'rgb');
-```
+### 5. [core/ipv4/constants.ts](core/ipv4/constants.ts)
+
+This file exposes crucial constants for IPv4 addresses.
 
 ```ts
-/**
- * Increment alpha channel value of a color object.
- * @param modifier Increment value `<0.0,1.0>`. Negative value will result in decrementation.
- * @returns
- */
-this.incrementAlpha(modifier: number);
-```
-
-```ts
-/**
- * Decrement alpha channel value of a color object.
- * @param modifier Decrement value `<0.0,1.0>`. Negative value will result in incrementation.
- * @returns
- */
-this.decrementAlpha(modifier: number);
-```
-
-### 4. [core/math.ts](core/math.ts)
-
-This file contains `ColorMath` class which includes mathematical operations methods on colors.
-
-```ts
-/**
- * Increment values of RGB `channels` by a `modifier` value.
- * @param param0 RGB(A) object
- * @param modifier Increment value `<0,255>`. Negative value will result in decrementation.
- * @param channels Select channels to increment. Default `rgb`.
- */
-static incrementRGB({ r, g, b, a = 1.0 }: IRGBA, modifier: number, channels: IRGBApplyChannel = 'rgb');
-```
-
-```ts
-/**
- * Decrement values of RGB `channels` by a `modifier` value.
- * @param param0 RGB(A) object
- * @param modifier Decrement value `<0,255>`. Negative value will result in incrementation.
- * @param channels Select channels to decrement. Default `rgb`.
- */
-static decrementRGB({ r, g, b, a = 1.0 }: IRGBA, modifier: number, channels: IRGBApplyChannel = 'rgb');
-```
-
-```ts
-/**
- * Invert color in RGB space. Subtracts `255` from each selected channel.
- * @param param0 RGB(A) object
- * @param channels Select channels to invert. Default `rgb`.
- */
-static invertRGB({ r, g, b, a = 1.0 }: IRGBA, channels: IRGBApplyChannel = 'rgb');
-```
-
-```ts
-/**
- * Increment alpha channel value of a color object.
- * @param colorObj RGB(A) or HSL(A) object
- * @param modifier Increment value `<0.0,1.0>`. Negative value will result in decrementation.
- */
-static incrementAlpha(colorObj: IRGBA | IHSLA, modifier: number);
-```
-
-```ts
-/**
- * Decrement alpha channel value of a color object.
- * @param colorObj RGB(A) or HSL(A) object
- * @param modifier Decrement value `<0.0,1.0>`. Negative value will result in incrementation.
- */
-static decrementAlpha(colorObj: IRGBA | IHSLA, modifier: number);
-```
-
-```ts
-/**
- * Combine RGB(A) `colors` using specified `method`
- * @param colors List of RGB(A) colors to mix
- * @param method Aggregation method
- * @param options Channel overrides, alpha method override
- * @note If method is set to `sub` values are subtracted from the first one.
- */
-static combineRGB(colors: IRGBA[], method: ColorCombineMethod, options?: ICombineRGBOptions);
-```
-
-```ts
-/**
- * Combine RGB(A) `colors` using weighted average
- * @param colorsWithWeights List of RGB(A) colors to mix with additional `weight` property.
- * @note If sum of weights is 0 or list is empty, method will return transparent black.
- */
-static weightedAverageRGB(colorsWithWeights: IRGBAWithWeight[]);
-```
-
-```ts
-/**
- * Generate color palette between `begin` and `end` color with `noOfColors` colors.
- * @param begin Begin color (inclusive)
- * @param end End color (inclusive)
- * @param noOfColors Number of colors (including begin and end) `<2,256>`
- */
-static colorPaletteRGB(begin: IRGBA, end: IRGBA, noOfColors: number);
-```
-
-```ts
-/**
- * Get interpolated RGB(A) color by `breakpoints` for `value`
- * @param breakpoints Breakpoints list containg color with assigned value.
- * If it's empty, color will be black.
- * If it has exactly 1 element, result will be the color of that element.
- * @param value Value to calculate target color for.
- * @param options Interpolation out of bounds options.
- * @returns Interpolated color
- */
-static interpolateRGBByValue(breakpoints: IRGBAWithValue[], value: number, options?: IInterpolateRGBOptions);
-```
-
-```ts
-/**
- * Generate multi-color palette using `colors` as evenly-spaced breakpoints with `noOfColors` colors.
- * @param colors List of colors to use as breakpoints.
- * @param noOfColors Number of colors (including the input colors) `<colors.length,256>`
- * @returns Multi-color palette with `noOfColors` colors dirsitributed evenly.
- */
-static multiColorPaletteRGB(colors: IRGBA[], noOfColors: number);
-```
-
-### 5. [core/constants.ts](core/constants.ts)
-
-This file exposes base colors and palettes as RGBA objects.
-
-```ts
-// Base colors
-export const COLOR_RGBA_0: IRGBA; // Transparent black
-export const COLOR_BLACK: IRGBA;
-export const COLOR_WHITE: IRGBA;
-export const COLOR_RED: IRGBA;
-export const COLOR_GREEN: IRGBA;
-export const COLOR_BLUE: IRGBA;
-export const COLOR_CYAN: IRGBA;
-export const COLOR_MAGENTA: IRGBA;
-export const COLOR_YELLOW: IRGBA;
-
-// Palette based on pure RGB/CMY colors
-export const COLOR_BASE;
-
-// Tailwind v4 colors
-export const COLOR_TW;
+export const LOWEST_V4_VALUE;
+export const HIGHEST_V4_VALUE;
+export const LOWEST_V4_OCTET_VALUE;
+export const HIGHEST_V4_OCTET_VALUE;
+export const LOWEST_V4_PREFIX;
+export const HIGHEST_V4_PREFIX;
+export const OCTETS_COUNT_V4;
+export const VALID_MASK_OCTETS_V4;
+export const PRIVATE_SPACES_V4;
+export const LINK_LOCAL_V4;
+export const LOOPBACK_V4;
 ```
