@@ -99,7 +99,7 @@ export default class IPv4Math {
     const sB = IPv4Converter.octetsToValue(this.getSubnetAddressOctets(ipB, prefixB));
     const bA = IPv4Converter.octetsToValue(this.getBroadcastAddressOctets(ipA, prefixA));
     const bB = IPv4Converter.octetsToValue(this.getBroadcastAddressOctets(ipB, prefixB));
-    return sA >= bB || sB >= bA || (sB >= sA && bB <= bA) || (sA >= sB && bA <= bB);
+    return sA <= bB && sB <= bA;
   }
 
   /**
@@ -116,6 +116,7 @@ export default class IPv4Math {
    * @param prefix Subnet prefix
    * @param subnets Number of subnets to split into. Should be valid power of 2.
    * @returns Array of subnet addresses' values and new prefix for each subnet
+   * @throws Error on invalid number of subnets, too many subnets or invalid number of octets.
    */
   static splitSubnetEvenly(ip: number, prefix: number, subnets: number) {
     if (!IPv4Utils.isValidPowerOf2(subnets)) {
@@ -141,6 +142,7 @@ export default class IPv4Math {
    * @param subnets Subnets in form of `x.x.x.x` or `x.x.x.x/yy` (No prefix = /32)
    * @param options Options for returning ranges and when no IPs are present.
    * @returns Array of covered address ranges for each subnet
+   * @throws Error on invalid address or subnet
    */
   static groupAddressesBySubnets(addresses: string[], subnets: string[], options?: IGroupBySubnetsOptions) {
     const delimiter = options?.delimiter ?? ' - ';
@@ -163,6 +165,7 @@ export default class IPv4Math {
    * Group addresses into list of consecutive ranges
    * @param addresses Addresses in form of `x.x.x.x` or `x.x.x.x/yy` (Prefix will be ignored)
    * @returns Array of consecutive ranges for given addresses
+   * @throws Error on invalid address or subnet
    */
   static createConsecutiveRanges(addresses: string[]) {
     if (addresses.length <= 1) return [...addresses];

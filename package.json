@@ -1,8 +1,7 @@
 {
   "type": "module",
   "scripts": {
-    "test": "npx jest",
-    "start": "ts-node demo.ts"
+    "test": "npx jest"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
