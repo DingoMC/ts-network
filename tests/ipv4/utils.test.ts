@@ -126,3 +126,28 @@ describe('IPv4Utils.validateIPv4String', () => {
     expect(IPv4Utils.validateIPv4String('10.0.5/13')).toBe(false);
   });
 });
+
+describe('IPv4Utils.validateIPv4Mask', () => {
+  test('OK', () => {
+    expect(IPv4Utils.validateIPv4Mask('255.255.255.0')).toBe(true);
+  });
+  test('OK 2', () => {
+    expect(IPv4Utils.validateIPv4Mask('255.192.0.0')).toBe(true);
+  });
+  test('Not ok 1', () => {
+    expect(IPv4Utils.validateIPv4Mask('255.255.128.128')).toBe(false);
+  });
+  test('Not ok 2', () => {
+    expect(IPv4Utils.validateIPv4Mask('0.0.255.255')).toBe(false);
+  });
+  test('Not ok 3', () => {
+    expect(IPv4Utils.validateIPv4Mask('255.255.255.256')).toBe(false);
+  });
+  test('Not ok 4', () => {
+    expect(IPv4Utils.validateIPv4Mask('255.255.0')).toBe(false);
+  });
+  test('Not ok 5', () => {
+    expect(IPv4Utils.validateIPv4Mask('255.128.128.0')).toBe(false);
+  });
+});
+

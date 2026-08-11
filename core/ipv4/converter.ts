@@ -14,8 +14,12 @@ export default class IPv4Converter {
   /**
    * Convert array of octet values as strings to numbers
    * @param octetsStr
+   * @throws Error on invalid number of octets
    */
   static octetsStringToInt(octetsStr: string[]) {
+    if (octetsStr.length !== OCTETS_COUNT_V4) {
+      throw new Error(`Invalid number of octets. Expected: ${OCTETS_COUNT_V4}, got ${octetsStr.length}.`);
+    }
     return octetsStr.map((o) => IPv4Utils.limitOctet(Number.parseInt(o, 10)));
   }
 
@@ -44,7 +48,7 @@ export default class IPv4Converter {
     if (octets.length !== OCTETS_COUNT_V4) {
       throw new Error(`Invalid number of octets. Expected: ${OCTETS_COUNT_V4}, got ${octets.length}.`);
     }
-    return octets.map((o) => o.toFixed(0)).join('.');
+    return octets.map((o) => IPv4Utils.limitOctet(o).toFixed(0)).join('.');
   }
 
   /**
@@ -124,14 +128,11 @@ export default class IPv4Converter {
   static stringToValueAndPrefix(ipString: string) {
     const [ip, prf] = ipString.trim().split('/');
     let prefix = 32;
-    let value = 0;
     if (prf?.length && !Number.isNaN(Number.parseInt(prf, 10))) prefix = IPv4Utils.limitPrefix(Number.parseInt(prf, 10));
     const oct = ip.split('.');
     if (oct.length !== OCTETS_COUNT_V4) {
       throw new Error(`Invalid number of octets. Expected: ${OCTETS_COUNT_V4}, got ${oct.length}.`);
     }
-    const octInt = IPv4Converter.octetsStringToInt(oct);
-    value = IPv4Converter.octetsToValue(octInt);
-    return { prefix, value };
+    return { prefix, value: this.octetsToValue(this.octetsStringToInt(oct)) };
   }
 }
