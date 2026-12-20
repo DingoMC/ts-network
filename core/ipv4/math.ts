@@ -164,51 +164,30 @@ export default class IPv4Math {
   /**
    * Group addresses into list of consecutive ranges
    * @param addresses Addresses in form of `x.x.x.x` or `x.x.x.x/yy` (Prefix will be ignored)
+   * @param [minNoOfAddrs=3] Minimum number of addresses in order to create a range
    * @returns Array of consecutive ranges for given addresses
    * @throws Error on invalid address or subnet
    */
-  static createConsecutiveRanges(addresses: string[]) {
-    if (addresses.length <= 1) return [...addresses];
+  static createConsecutiveRanges(addresses: string[], minNoOfAddrs: number = 3) {
+    const minAddrs = Math.max(2, minNoOfAddrs);
+    if (addresses.length < minAddrs) return [...addresses];
     const rawValues = addresses.map((a) => IPv4Converter.stringToValueAndPrefix(a).value).toSorted((a, b) => a - b);
-    const ranges: string[] = [];
-    let start = '';
-    let startNum = -1;
-    const size = rawValues.length;
-    let consecutive = 0;
-    for (let i = 0; i < size; i++) {
-      const curr = rawValues[i];
-      const currStr = IPv4Converter.valueToIPString(curr);
-      if (i === 0) {
-        start = currStr;
-        startNum = curr;
-      } else if (i === size - 1) {
-        if (curr === startNum + 1 + consecutive) {
-          consecutive++;
-          if (consecutive > 1) {
-            ranges.push(`${start}-${currStr}`);
-          } else {
-            ranges.push(start, currStr);
-          }
-        } else if (consecutive > 0) {
-          const prevStr = IPv4Converter.valueToIPString(rawValues[i - 1]);
-          ranges.push(`${start}-${prevStr}`, currStr);
-        } else {
-          ranges.push(start, currStr);
+    const buckets: number[][] = [];
+    let currBucketIdx = 0;
+    for (let i = 0; i < rawValues.length; i++) {
+      if (i === 0) buckets.push([rawValues[i]]);
+      else {
+        const currBucket = [...buckets[currBucketIdx]];
+        if (rawValues[i] - currBucket[currBucket.length - 1] === 1) buckets[currBucketIdx].push(rawValues[i]);
+        else {
+          currBucketIdx++;
+          buckets.push([rawValues[i]]);
         }
-      } else if (curr === startNum + 1 + consecutive) {
-        consecutive++;
-      } else if (consecutive > 0) {
-        const prevStr = IPv4Converter.valueToIPString(rawValues[i - 1]);
-        ranges.push(`${start}-${prevStr}`);
-        start = currStr;
-        startNum = curr;
-        consecutive = 0;
-      } else {
-        ranges.push(start);
-        start = currStr;
-        startNum = curr;
       }
     }
-    return ranges;
+    return buckets.map((b) => {
+      if (b.length < minAddrs) return b.map((ip) => IPv4Converter.valueToIPString(ip)).join(', ');
+      return `${IPv4Converter.valueToIPString(b[0])}-${IPv4Converter.valueToIPString(b[b.length - 1])}`;
+    });
   }
 }
