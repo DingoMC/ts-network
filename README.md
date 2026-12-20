@@ -404,10 +404,11 @@ static groupAddressesBySubnets(addresses: string[], subnets: string[], options?:
 /**
  * Group addresses into list of consecutive ranges
  * @param addresses Addresses in form of `x.x.x.x` or `x.x.x.x/yy` (Prefix will be ignored)
+ * @param [minNoOfAddrs=3] Minimum number of addresses in order to create a range
  * @returns Array of consecutive ranges for given addresses
  * @throws Error on invalid address or subnet
  */
-static createConsecutiveRanges(addresses: string[]);
+createConsecutiveRanges(addresses: string[], minNoOfAddrs?: number): string[];
 ```
 
 ### 5. [core/ipv4/constants.ts](core/ipv4/constants.ts)
